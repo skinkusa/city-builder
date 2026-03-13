@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useReducer, useEffect, useCallback } from 'react';
+import React, { useReducer, useEffect, useCallback, useState } from 'react';
 import { GameState, PlacedBuilding, Season } from '@/lib/game-types';
 import { BUILDING_DEFINITIONS, MAP_WIDTH, MAP_HEIGHT, DAYS_PER_SEASON, INITIAL_RESOURCE_NODES } from '@/lib/game-data';
 import Hud from './Hud';
@@ -9,6 +9,7 @@ import BuildPanel from './BuildPanel';
 import EventLog from './EventLog';
 import BuildingDetailsModal from './BuildingDetailsModal';
 import { v4 as uuidv4 } from 'uuid';
+import { cn } from '@/lib/utils';
 
 type Action =
   | { type: 'TICK' }
@@ -20,20 +21,23 @@ type Action =
   | { type: 'ADD_EVENT_LOG'; payload: string }
   | { type: 'SEASON_CHANGE' };
 
+let eventId = 0;
+
 const initialState: GameState = {
   resources: { wood: 200, stone: 100, bronze: 0, gold: 0 },
-  buildings: [],
+  buildings: [
+    { id: 'castle-starter', typeId: 'castle', level: 1, x: Math.floor(MAP_WIDTH / 2), y: Math.floor(MAP_HEIGHT / 2) }
+  ],
   resourceNodes: INITIAL_RESOURCE_NODES,
   day: 1,
   season: 'Spring',
   year: 1,
-  eventLog: [],
+  eventLog: [{ id: eventId++, message: 'Your magnificent castle has been built in the heart of the city.' }],
   isPaused: false,
   buildMode: null,
   detailsModalBuildingId: null,
 };
 
-let eventId = 0;
 
 const gameReducer = (state: GameState, action: Action): GameState => {
   switch (action.type) {
@@ -44,7 +48,7 @@ const gameReducer = (state: GameState, action: Action): GameState => {
       state.buildings.forEach(building => {
         const def = BUILDING_DEFINITIONS.find(d => d.id === building.typeId);
         if (!def) return;
-        const production = def.upgrades[building.level - 1]?.production ?? def.production;
+        const production = def.upgrades[building.level - 2]?.production ?? def.production;
         if (production) {
           for (const key in production) {
             const resource = key as keyof typeof production;
@@ -135,6 +139,7 @@ const gameReducer = (state: GameState, action: Action): GameState => {
 
 export default function Game() {
   const [state, dispatch] = useReducer(gameReducer, initialState);
+  const [panelOpen, setPanelOpen] = useState(true);
 
   // Game Loop
   useEffect(() => {
@@ -216,6 +221,10 @@ export default function Game() {
     dispatch({ type: 'SET_PAUSED', payload: !state.isPaused });
   }, [state.isPaused]);
 
+  const handleTogglePanel = useCallback(() => {
+    setPanelOpen(prev => !prev);
+  }, []);
+
   return (
     <div className="flex h-screen w-screen flex-col overflow-hidden bg-background font-body">
       <Hud 
@@ -225,6 +234,8 @@ export default function Game() {
         year={state.year}
         isPaused={state.isPaused}
         onPauseToggle={handlePauseToggle}
+        isPanelOpen={panelOpen}
+        onTogglePanel={handleTogglePanel}
       />
       <div className="flex flex-1 overflow-hidden">
         <Map
@@ -235,13 +246,18 @@ export default function Game() {
           buildMode={state.buildMode}
           onCellClick={handleCellClick}
         />
-        <aside className="w-[350px] flex-shrink-0 border-l border-border bg-card/50 flex flex-col">
-          <BuildPanel
-            resources={state.resources}
-            buildMode={state.buildMode}
-            onSetBuildMode={handleSetBuildMode}
-          />
-          <EventLog events={state.eventLog} />
+        <aside className={cn(
+            "flex-shrink-0 border-l bg-card/50 flex flex-col transition-[width] duration-300 ease-in-out overflow-hidden",
+            panelOpen ? "w-[350px] border-border" : "w-0 border-transparent"
+        )}>
+          <div className={cn("h-full transition-opacity duration-150", !panelOpen && "opacity-0 pointer-events-none")}>
+            <BuildPanel
+              resources={state.resources}
+              buildMode={state.buildMode}
+              onSetBuildMode={handleSetBuildMode}
+            />
+            <EventLog events={state.eventLog} />
+          </div>
         </aside>
       </div>
       <BuildingDetailsModal

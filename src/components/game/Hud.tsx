@@ -8,7 +8,7 @@ import WoodIcon from '../icons/WoodIcon';
 import StoneIcon from '../icons/StoneIcon';
 import BronzeIcon from '../icons/BronzeIcon';
 import GoldIcon from '../icons/GoldIcon';
-import { Pause, Play, Calendar, Sun, Leaf, Snowflake, Zap } from 'lucide-react';
+import { Pause, Play, Calendar, Sun, Leaf, Snowflake, Zap, PanelRightClose, PanelRightOpen } from 'lucide-react';
 import type { Resources, Season } from '@/lib/game-types';
 
 interface HudProps {
@@ -18,6 +18,8 @@ interface HudProps {
   year: number;
   isPaused: boolean;
   onPauseToggle: () => void;
+  isPanelOpen: boolean;
+  onTogglePanel: () => void;
 }
 
 const resourceIcons: Record<keyof Resources, React.ElementType> = {
@@ -41,7 +43,7 @@ const ResourceItem: React.FC<{ icon: React.ElementType; value: number }> = ({ ic
   </div>
 );
 
-const Hud: React.FC<HudProps> = ({ resources, day, season, year, isPaused, onPauseToggle }) => {
+const Hud: React.FC<HudProps> = ({ resources, day, season, year, isPaused, onPauseToggle, isPanelOpen, onTogglePanel }) => {
   const SeasonIcon = seasonIcons[season];
 
   return (
@@ -56,7 +58,7 @@ const Hud: React.FC<HudProps> = ({ resources, day, season, year, isPaused, onPau
             ))}
           </div>
         </div>
-        <div className="flex items-center gap-6">
+        <div className="flex items-center gap-4">
            <div className="flex items-center gap-3 text-lg">
              <SeasonIcon className="h-6 w-6 text-accent" />
              <span className="font-semibold">{season}</span>
@@ -67,6 +69,9 @@ const Hud: React.FC<HudProps> = ({ resources, day, season, year, isPaused, onPau
            </div>
           <Button variant="outline" size="icon" onClick={onPauseToggle}>
             {isPaused ? <Play className="h-5 w-5" /> : <Pause className="h-5 w-5" />}
+          </Button>
+          <Button variant="outline" size="icon" onClick={onTogglePanel}>
+            {isPanelOpen ? <PanelRightClose className="h-5 w-5" /> : <PanelRightOpen className="h-5 w-5" />}
           </Button>
         </div>
       </CardContent>

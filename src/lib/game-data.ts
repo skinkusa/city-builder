@@ -2,6 +2,23 @@ import type { BuildingDefinition, ResourceNode, ResourceNodeType } from './game-
 
 export const BUILDING_DEFINITIONS: BuildingDefinition[] = [
   {
+    id: 'castle',
+    name: 'Castle',
+    description: 'The heart of your city. Generates gold.',
+    cost: { wood: 0, stone: 0, bronze: 0, gold: 0 },
+    production: { gold: 1 },
+    upgrades: [
+      {
+        cost: { wood: 200, stone: 200, bronze: 50, gold: 0 },
+        production: { gold: 2 },
+      },
+      {
+        cost: { wood: 500, stone: 500, bronze: 100, gold: 0 },
+        production: { gold: 5 },
+      },
+    ],
+  },
+  {
     id: 'woodcutter',
     name: "Woodcutter's Hut",
     description: 'Gathers wood from the surrounding forests.',

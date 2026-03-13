@@ -17,6 +17,15 @@ interface MapProps {
   onCellClick: (x: number, y: number) => void;
 }
 
+const buildingColorClasses: Record<string, string> = {
+  woodcutter: 'text-green-500',
+  quarry: 'text-slate-500',
+  'bronze-mine': 'text-yellow-600',
+  'gold-mine': 'text-yellow-400',
+  house: 'text-sky-500',
+  castle: 'text-white',
+};
+
 const Map: React.FC<MapProps> = ({ width, height, buildings, resourceNodes, buildMode, onCellClick }) => {
   const mapBg = PlaceHolderImages.find(img => img.id === 'fantasy-map-background');
 
@@ -42,7 +51,7 @@ const Map: React.FC<MapProps> = ({ width, height, buildings, resourceNodes, buil
       >
         {building && (
           <div className="relative z-10 flex flex-col items-center">
-            <BuildingIcon typeId={building.typeId} className="h-8 w-8 text-white drop-shadow-lg" />
+            <BuildingIcon typeId={building.typeId} className={cn("h-8 w-8 drop-shadow-lg", buildingColorClasses[building.typeId] ?? 'text-white')} />
             <span className="absolute -bottom-3 text-xs font-bold text-white bg-black/50 rounded-full px-1.5 py-0.5">
               {building.level}
             </span>

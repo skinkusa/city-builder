@@ -98,8 +98,8 @@ export const BUILDING_DEFINITIONS: BuildingDefinition[] = [
   },
 ];
 
-export const MAP_WIDTH = 30;
-export const MAP_HEIGHT = 20;
+export const MAP_WIDTH = 60;
+export const MAP_HEIGHT = 40;
 export const DAYS_PER_SEASON = 10;
 
 // A simple pseudo-random number generator to ensure consistent resource placement

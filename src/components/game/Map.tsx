@@ -28,6 +28,8 @@ const buildingColorClasses: Record<string, string> = {
 
 const Map: React.FC<MapProps> = ({ width, height, buildings, resourceNodes, buildMode, onCellClick }) => {
   const mapBg = PlaceHolderImages.find(img => img.id === 'fantasy-map-background');
+  const mapPixelWidth = width * 50;
+  const mapPixelHeight = height * 50;
 
   const gridCells = Array.from({ length: width * height }, (_, i) => {
     const x = i % width;
@@ -41,7 +43,7 @@ const Map: React.FC<MapProps> = ({ width, height, buildings, resourceNodes, buil
         key={`${x}-${y}`}
         onClick={() => onCellClick(x, y)}
         className={cn(
-          "group relative aspect-square border border-black/10 flex items-center justify-center transition-colors duration-300",
+          "group relative border border-black/10 flex items-center justify-center transition-colors duration-300",
           buildMode && !isOccupied ? "hover:bg-accent/30 cursor-pointer" : "hover:bg-primary/20",
           building && "cursor-pointer",
           resourceNode && !building && "cursor-default",
@@ -68,27 +70,34 @@ const Map: React.FC<MapProps> = ({ width, height, buildings, resourceNodes, buil
   });
 
   return (
-    <div className="flex-1 relative overflow-auto flex items-center justify-center p-4">
-      {mapBg && (
-        <Image
-          src={mapBg.imageUrl}
-          alt={mapBg.description}
-          data-ai-hint={mapBg.imageHint}
-          fill
-          className="object-cover z-0 opacity-70"
-          priority
-        />
-      )}
+    <div className="flex-1 relative overflow-auto p-4">
       <div
-        className="relative z-10 bg-transparent border border-black/20 shadow-2xl"
+        className="relative bg-transparent border border-black/20 shadow-2xl"
         style={{
-          display: 'grid',
-          gridTemplateColumns: `repeat(${width}, minmax(0, 1fr))`,
-          width: '95%',
-          aspectRatio: `${width} / ${height}`,
+          width: `${mapPixelWidth}px`,
+          height: `${mapPixelHeight}px`,
         }}
       >
-        {gridCells}
+        {mapBg && (
+          <Image
+            src={mapBg.imageUrl}
+            alt={mapBg.description}
+            data-ai-hint={mapBg.imageHint}
+            fill
+            className="object-cover z-0 opacity-70"
+            priority
+          />
+        )}
+        <div
+          className="relative z-10 h-full w-full"
+          style={{
+            display: 'grid',
+            gridTemplateColumns: `repeat(${width}, minmax(0, 1fr))`,
+            gridTemplateRows: `repeat(${height}, minmax(0, 1fr))`,
+          }}
+        >
+          {gridCells}
+        </div>
       </div>
     </div>
   );

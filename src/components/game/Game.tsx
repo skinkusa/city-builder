@@ -9,7 +9,6 @@ import BuildPanel from './BuildPanel';
 import EventLog from './EventLog';
 import BuildingDetailsModal from './BuildingDetailsModal';
 import { v4 as uuidv4 } from 'uuid';
-import { genAiEventNarrator } from '@/ai/flows/gen-ai-event-narrator';
 
 type Action =
   | { type: 'TICK' }

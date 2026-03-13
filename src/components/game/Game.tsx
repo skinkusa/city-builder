@@ -147,26 +147,16 @@ export default function Game() {
   // Season Change Logic
   useEffect(() => {
     if (state.day === 1 && state.isPaused) {
-        (async () => {
-            const seasons: Season[] = ['Spring', 'Summer', 'Autumn', 'Winter'];
-            const currentSeasonIndex = seasons.indexOf(state.season);
-            const nextSeasonIndex = (currentSeasonIndex + 1) % seasons.length;
-            const newSeason = seasons[nextSeasonIndex];
-            const newYear = newSeason === 'Spring' ? state.year + 1 : state.year;
-            
-            try {
-              const result = await genAiEventNarrator({
-                  eventType: 'season-change',
-                  eventDetails: { season: newSeason, year: newYear }
-              });
-              dispatch({ type: 'ADD_EVENT_LOG', payload: result.narrativeSnippet });
-            } catch (error) {
-              console.error("GenAI narrator failed for season change:", error);
-              // Fallback message
-              dispatch({ type: 'ADD_EVENT_LOG', payload: `The winds of change blow as ${newSeason} arrives in year ${newYear}.` });
-            }
-            dispatch({ type: 'SEASON_CHANGE' });
-        })();
+        const seasons: Season[] = ['Spring', 'Summer', 'Autumn', 'Winter'];
+        const currentSeasonIndex = seasons.indexOf(state.season);
+        const nextSeasonIndex = (currentSeasonIndex + 1) % seasons.length;
+        const newSeason = seasons[nextSeasonIndex];
+        const newYear = newSeason === 'Spring' ? state.year + 1 : state.year;
+        
+        // Using a static message to avoid API rate limits.
+        const message = `The winds of change blow as ${newSeason} arrives in year ${newYear}.`;
+        dispatch({ type: 'ADD_EVENT_LOG', payload: message });
+        dispatch({ type: 'SEASON_CHANGE' });
     }
   }, [state.day, state.isPaused, state.season, state.year]);
 
@@ -190,18 +180,10 @@ export default function Game() {
       
       dispatch({ type: 'PLACE_BUILDING', payload: { x, y } });
 
-      (async () => {
-        try {
-          const result = await genAiEventNarrator({
-            eventType: 'building-unlock',
-            eventDetails: { buildingName: buildingDef.name, buildingType: buildingDef.id, era: "Stone Age" }
-          });
-          dispatch({ type: 'ADD_EVENT_LOG', payload: result.narrativeSnippet });
-        } catch (error) {
-            console.error("GenAI narrator failed for building unlock:", error);
-            dispatch({ type: 'ADD_EVENT_LOG', payload: `A new ${buildingDef.name} has been constructed.` });
-        }
-      })();
+      // Using a static message to avoid API rate limits.
+      const message = `The foundations have been laid for a new ${buildingDef.name}. A testament to our growth.`;
+      dispatch({ type: 'ADD_EVENT_LOG', payload: message });
+
     } else {
       const building = state.buildings.find(b => b.x === x && b.y === y);
       dispatch({ type: 'OPEN_DETAILS_MODAL', payload: building ? building.id : null });

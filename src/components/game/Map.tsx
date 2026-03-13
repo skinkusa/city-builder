@@ -7,6 +7,8 @@ import { cn } from '@/lib/utils';
 import type { PlacedBuilding, ResourceNode } from '@/lib/game-types';
 import BuildingIcon from './BuildingIcon';
 import ResourceNodeIcon from './ResourceNodeIcon';
+import { Button } from '../ui/button';
+import { ZoomIn, ZoomOut } from 'lucide-react';
 
 interface MapProps {
   width: number;
@@ -15,6 +17,9 @@ interface MapProps {
   resourceNodes: ResourceNode[];
   buildMode: string | null;
   onCellClick: (x: number, y: number) => void;
+  zoom: number;
+  onZoomIn: () => void;
+  onZoomOut: () => void;
 }
 
 const buildingColorClasses: Record<string, string> = {
@@ -26,7 +31,7 @@ const buildingColorClasses: Record<string, string> = {
   castle: 'text-white',
 };
 
-const Map: React.FC<MapProps> = ({ width, height, buildings, resourceNodes, buildMode, onCellClick }) => {
+const Map: React.FC<MapProps> = ({ width, height, buildings, resourceNodes, buildMode, onCellClick, zoom, onZoomIn, onZoomOut }) => {
   const mapBg = PlaceHolderImages.find(img => img.id === 'fantasy-map-background');
   const mapPixelWidth = width * 50;
   const mapPixelHeight = height * 50;
@@ -72,10 +77,12 @@ const Map: React.FC<MapProps> = ({ width, height, buildings, resourceNodes, buil
   return (
     <div className="flex-1 relative overflow-auto p-4">
       <div
-        className="relative bg-transparent border border-black/20 shadow-2xl"
+        className="relative bg-transparent border border-black/20 shadow-2xl transition-transform duration-200"
         style={{
           width: `${mapPixelWidth}px`,
           height: `${mapPixelHeight}px`,
+          transform: `scale(${zoom})`,
+          transformOrigin: 'top left',
         }}
       >
         {mapBg && (
@@ -98,6 +105,14 @@ const Map: React.FC<MapProps> = ({ width, height, buildings, resourceNodes, buil
         >
           {gridCells}
         </div>
+      </div>
+      <div className="absolute bottom-4 right-4 z-20 flex flex-col gap-2">
+        <Button variant="outline" size="icon" onClick={onZoomIn} aria-label="Zoom in" className="bg-background/80 hover:bg-background">
+          <ZoomIn className="h-5 w-5" />
+        </Button>
+        <Button variant="outline" size="icon" onClick={onZoomOut} aria-label="Zoom out" className="bg-background/80 hover:bg-background">
+          <ZoomOut className="h-5 w-5" />
+        </Button>
       </div>
     </div>
   );

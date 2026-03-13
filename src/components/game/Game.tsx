@@ -140,6 +140,7 @@ const gameReducer = (state: GameState, action: Action): GameState => {
 export default function Game() {
   const [state, dispatch] = useReducer(gameReducer, initialState);
   const [panelOpen, setPanelOpen] = useState(true);
+  const [zoom, setZoom] = useState(1);
 
   // Game Loop
   useEffect(() => {
@@ -225,6 +226,14 @@ export default function Game() {
     setPanelOpen(prev => !prev);
   }, []);
 
+  const handleZoomIn = useCallback(() => {
+    setZoom(prev => Math.min(prev + 0.1, 2));
+  }, []);
+
+  const handleZoomOut = useCallback(() => {
+    setZoom(prev => Math.max(prev - 0.1, 0.5));
+  }, []);
+
   return (
     <div className="flex h-screen w-screen flex-col overflow-hidden bg-background font-body">
       <Hud 
@@ -245,6 +254,9 @@ export default function Game() {
           resourceNodes={state.resourceNodes}
           buildMode={state.buildMode}
           onCellClick={handleCellClick}
+          zoom={zoom}
+          onZoomIn={handleZoomIn}
+          onZoomOut={handleZoomOut}
         />
         <aside className={cn(
             "flex-shrink-0 border-l bg-card/50 flex flex-col transition-[width] duration-300 ease-in-out overflow-hidden",

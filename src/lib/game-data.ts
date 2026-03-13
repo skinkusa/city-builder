@@ -79,6 +79,23 @@ export const BUILDING_DEFINITIONS: BuildingDefinition[] = [
         }
     ]
   },
+  {
+    id: 'gold-mine',
+    name: 'Gold Mine',
+    description: 'Extracts precious gold from the earth.',
+    cost: { wood: 300, stone: 250, bronze: 50, gold: 0 },
+    production: { gold: 1 },
+    upgrades: [
+        {
+            cost: { wood: 600, stone: 500, bronze: 100, gold: 0 },
+            production: { gold: 2 },
+        },
+        {
+            cost: { wood: 1200, stone: 1000, bronze: 200, gold: 0 },
+            production: { gold: 5 },
+        }
+    ]
+  },
 ];
 
 export const MAP_WIDTH = 30;
@@ -117,6 +134,7 @@ const generateResourceNodes = (): ResourceNode[] => {
 
     generate('tree', 40);
     generate('stone-deposit', 20);
+    generate('gold-deposit', 10);
 
     return nodes;
 }

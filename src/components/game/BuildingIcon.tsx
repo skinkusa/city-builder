@@ -15,6 +15,7 @@ const buildingIcons: Record<string, React.ElementType> = {
   quarry: QuarryIcon,
   house: HouseIcon,
   'bronze-mine': MineIcon,
+  'gold-mine': MineIcon,
 };
 
 const BuildingIcon: React.FC<BuildingIconProps> = ({ typeId, ...props }) => {

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Trees, Mountain } from 'lucide-react';
+import { Trees, Mountain, Gem } from 'lucide-react';
 import type { ResourceNodeType } from '@/lib/game-types';
 
 interface ResourceNodeIconProps extends React.SVGProps<SVGSVGElement> {
@@ -9,6 +9,7 @@ interface ResourceNodeIconProps extends React.SVGProps<SVGSVGElement> {
 const resourceNodeIcons: Record<ResourceNodeType, React.ElementType> = {
   tree: Trees,
   'stone-deposit': Mountain,
+  'gold-deposit': Gem,
 };
 
 const ResourceNodeIcon: React.FC<ResourceNodeIconProps> = ({ type, ...props }) => {

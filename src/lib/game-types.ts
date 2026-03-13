@@ -2,7 +2,7 @@ export type ResourceType = 'wood' | 'stone' | 'bronze' | 'gold';
 
 export type Resources = Record<ResourceType, number>;
 
-export type ResourceNodeType = 'tree' | 'stone-deposit';
+export type ResourceNodeType = 'tree' | 'stone-deposit' | 'gold-deposit';
 
 export interface ResourceNode {
   id: string;

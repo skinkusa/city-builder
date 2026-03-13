@@ -1,4 +1,4 @@
-import type { BuildingDefinition } from './game-types';
+import type { BuildingDefinition, ResourceNode, ResourceNodeType } from './game-types';
 
 export const BUILDING_DEFINITIONS: BuildingDefinition[] = [
   {
@@ -67,3 +67,41 @@ export const BUILDING_DEFINITIONS: BuildingDefinition[] = [
 export const MAP_WIDTH = 30;
 export const MAP_HEIGHT = 20;
 export const DAYS_PER_SEASON = 10;
+
+// A simple pseudo-random number generator to ensure consistent resource placement
+function mulberry32(a: number) {
+  return function() {
+    var t = a += 0x6D2B79F5;
+    t = Math.imul(t ^ t >>> 15, t | 1);
+    t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  }
+}
+
+const seededRandom = mulberry32(1337); // Use a fixed seed for predictability
+
+const generateResourceNodes = (): ResourceNode[] => {
+    const nodes: ResourceNode[] = [];
+    const positions = new Set<string>();
+
+    const generate = (type: ResourceNodeType, count: number) => {
+        for (let i = 0; i < count; i++) {
+            let x, y, pos;
+            do {
+                x = Math.floor(seededRandom() * MAP_WIDTH);
+                y = Math.floor(seededRandom() * MAP_HEIGHT);
+                pos = `${x},${y}`;
+            } while (positions.has(pos));
+            
+            positions.add(pos);
+            nodes.push({ id: `${type}-${i}`, type, x, y });
+        }
+    }
+
+    generate('tree', 40);
+    generate('stone-deposit', 20);
+
+    return nodes;
+}
+
+export const INITIAL_RESOURCE_NODES: ResourceNode[] = generateResourceNodes();

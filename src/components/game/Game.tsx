@@ -2,7 +2,7 @@
 
 import React, { useReducer, useEffect, useCallback } from 'react';
 import { GameState, PlacedBuilding, Season } from '@/lib/game-types';
-import { BUILDING_DEFINITIONS, MAP_WIDTH, MAP_HEIGHT, DAYS_PER_SEASON } from '@/lib/game-data';
+import { BUILDING_DEFINITIONS, MAP_WIDTH, MAP_HEIGHT, DAYS_PER_SEASON, INITIAL_RESOURCE_NODES } from '@/lib/game-data';
 import Hud from './Hud';
 import Map from './Map';
 import BuildPanel from './BuildPanel';
@@ -23,6 +23,7 @@ type Action =
 const initialState: GameState = {
   resources: { wood: 200, stone: 100, bronze: 0, gold: 0 },
   buildings: [],
+  resourceNodes: INITIAL_RESOURCE_NODES,
   day: 1,
   season: 'Spring',
   year: 1,
@@ -152,7 +153,6 @@ export default function Game() {
         const newSeason = seasons[nextSeasonIndex];
         const newYear = newSeason === 'Spring' ? state.year + 1 : state.year;
         
-        // Using a static message to avoid API rate limits.
         const message = `The winds of change blow as ${newSeason} arrives in year ${newYear}.`;
         dispatch({ type: 'ADD_EVENT_LOG', payload: message });
         dispatch({ type: 'SEASON_CHANGE' });
@@ -168,6 +168,15 @@ export default function Game() {
       const buildingDef = BUILDING_DEFINITIONS.find(b => b.id === state.buildMode);
       if(!buildingDef) return;
 
+      if (state.buildings.some(b => b.x === x && b.y === y)) {
+        return;
+      }
+
+      if (state.resourceNodes.some(r => r.x === x && r.y === y)) {
+        dispatch({ type: 'ADD_EVENT_LOG', payload: "Cannot build on a resource location." });
+        return;
+      }
+
       const canAfford = Object.entries(buildingDef.cost).every(
           ([resource, cost]) => state.resources[resource as keyof typeof state.resources] >= cost
       );
@@ -179,7 +188,6 @@ export default function Game() {
       
       dispatch({ type: 'PLACE_BUILDING', payload: { x, y } });
 
-      // Using a static message to avoid API rate limits.
       const message = `The foundations have been laid for a new ${buildingDef.name}. A testament to our growth.`;
       dispatch({ type: 'ADD_EVENT_LOG', payload: message });
 
@@ -187,7 +195,7 @@ export default function Game() {
       const building = state.buildings.find(b => b.x === x && b.y === y);
       dispatch({ type: 'OPEN_DETAILS_MODAL', payload: building ? building.id : null });
     }
-  }, [state.buildMode, state.buildings, state.resources]);
+  }, [state.buildMode, state.buildings, state.resources, state.resourceNodes]);
 
   const handleUpgradeBuilding = useCallback((buildingId: string) => {
     const building = state.buildings.find(b => b.id === buildingId);
@@ -199,7 +207,6 @@ export default function Game() {
     const newLevel = building.level + 1;
     dispatch({ type: 'UPGRADE_BUILDING', payload: { buildingId } });
 
-    // Using a static message to avoid API rate limits on frequent upgrades.
     const message = `By decree, the ${def.name} has been elevated to Level ${newLevel}. Its contribution to our cause shall multiply.`;
     dispatch({ type: 'ADD_EVENT_LOG', payload: message });
 
@@ -224,6 +231,7 @@ export default function Game() {
           width={MAP_WIDTH}
           height={MAP_HEIGHT}
           buildings={state.buildings}
+          resourceNodes={state.resourceNodes}
           buildMode={state.buildMode}
           onCellClick={handleCellClick}
         />

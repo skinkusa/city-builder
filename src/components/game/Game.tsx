@@ -154,11 +154,17 @@ export default function Game() {
             const newSeason = seasons[nextSeasonIndex];
             const newYear = newSeason === 'Spring' ? state.year + 1 : state.year;
             
-            const result = await genAiEventNarrator({
-                eventType: 'season-change',
-                eventDetails: { season: newSeason, year: newYear }
-            });
-            dispatch({ type: 'ADD_EVENT_LOG', payload: result.narrativeSnippet });
+            try {
+              const result = await genAiEventNarrator({
+                  eventType: 'season-change',
+                  eventDetails: { season: newSeason, year: newYear }
+              });
+              dispatch({ type: 'ADD_EVENT_LOG', payload: result.narrativeSnippet });
+            } catch (error) {
+              console.error("GenAI narrator failed for season change:", error);
+              // Fallback message
+              dispatch({ type: 'ADD_EVENT_LOG', payload: `The winds of change blow as ${newSeason} arrives in year ${newYear}.` });
+            }
             dispatch({ type: 'SEASON_CHANGE' });
         })();
     }
@@ -185,11 +191,16 @@ export default function Game() {
       dispatch({ type: 'PLACE_BUILDING', payload: { x, y } });
 
       (async () => {
-        const result = await genAiEventNarrator({
-          eventType: 'building-unlock',
-          eventDetails: { buildingName: buildingDef.name, buildingType: buildingDef.id, era: "Stone Age" }
-        });
-        dispatch({ type: 'ADD_EVENT_LOG', payload: result.narrativeSnippet });
+        try {
+          const result = await genAiEventNarrator({
+            eventType: 'building-unlock',
+            eventDetails: { buildingName: buildingDef.name, buildingType: buildingDef.id, era: "Stone Age" }
+          });
+          dispatch({ type: 'ADD_EVENT_LOG', payload: result.narrativeSnippet });
+        } catch (error) {
+            console.error("GenAI narrator failed for building unlock:", error);
+            dispatch({ type: 'ADD_EVENT_LOG', payload: `A new ${buildingDef.name} has been constructed.` });
+        }
       })();
     } else {
       const building = state.buildings.find(b => b.x === x && b.y === y);
@@ -204,15 +215,13 @@ export default function Game() {
     const def = BUILDING_DEFINITIONS.find(d => d.id === building.typeId);
     if (!def) return;
     
+    const newLevel = building.level + 1;
     dispatch({ type: 'UPGRADE_BUILDING', payload: { buildingId } });
 
-    (async () => {
-        const result = await genAiEventNarrator({
-          eventType: 'building-upgrade',
-          eventDetails: { buildingName: def.name, buildingType: def.id, currentLevel: building.level, newLevel: building.level + 1 }
-        });
-        dispatch({ type: 'ADD_EVENT_LOG', payload: result.narrativeSnippet });
-      })();
+    // Using a static message to avoid API rate limits on frequent upgrades.
+    const message = `By decree, the ${def.name} has been elevated to Level ${newLevel}. Its contribution to our cause shall multiply.`;
+    dispatch({ type: 'ADD_EVENT_LOG', payload: message });
+
   }, [state.buildings]);
   
   const handlePauseToggle = useCallback(() => {

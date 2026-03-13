@@ -64,6 +64,6 @@ export const BUILDING_DEFINITIONS: BuildingDefinition[] = [
   },
 ];
 
-export const MAP_WIDTH = 20;
-export const MAP_HEIGHT = 15;
+export const MAP_WIDTH = 30;
+export const MAP_HEIGHT = 20;
 export const DAYS_PER_SEASON = 10;

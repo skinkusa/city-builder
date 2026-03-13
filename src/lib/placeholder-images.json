@@ -2,9 +2,9 @@
   "placeholderImages": [
     {
       "id": "fantasy-map-background",
-      "description": "A stylized, old fantasy map background with mountains and rivers, in earthy tones.",
-      "imageUrl": "https://picsum.photos/seed/map1/1920/1080",
-      "imageHint": "fantasy map"
+      "description": "A blank parchment background with a textured, old paper effect.",
+      "imageUrl": "https://picsum.photos/seed/parchment1/1920/1080",
+      "imageHint": "parchment paper"
     }
   ]
 }

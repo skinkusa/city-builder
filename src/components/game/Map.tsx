@@ -32,7 +32,7 @@ const Map: React.FC<MapProps> = ({ width, height, buildings, resourceNodes, buil
         key={`${x}-${y}`}
         onClick={() => onCellClick(x, y)}
         className={cn(
-          "group relative aspect-square border border-white/5 flex items-center justify-center transition-colors duration-300",
+          "group relative aspect-square border border-black/10 flex items-center justify-center transition-colors duration-300",
           buildMode && !isOccupied ? "hover:bg-accent/30 cursor-pointer" : "hover:bg-primary/20",
           building && "cursor-pointer",
           resourceNode && !building && "cursor-default",
@@ -66,12 +66,12 @@ const Map: React.FC<MapProps> = ({ width, height, buildings, resourceNodes, buil
           alt={mapBg.description}
           data-ai-hint={mapBg.imageHint}
           fill
-          className="object-cover z-0 opacity-40"
+          className="object-cover z-0 opacity-70"
           priority
         />
       )}
       <div
-        className="relative z-10 bg-black/20 border border-white/10 shadow-2xl"
+        className="relative z-10 bg-transparent border border-black/20 shadow-2xl"
         style={{
           display: 'grid',
           gridTemplateColumns: `repeat(${width}, minmax(0, 1fr))`,

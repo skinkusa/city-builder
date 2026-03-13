@@ -1,8 +1,8 @@
 import type { SVGProps } from 'react';
-import { Axe } from 'lucide-react';
+import { Warehouse } from 'lucide-react';
 
 const WoodcutterIcon = (props: SVGProps<SVGSVGElement>) => {
-  return <Axe {...props} />;
+  return <Warehouse {...props} />;
 };
 
 export default WoodcutterIcon;

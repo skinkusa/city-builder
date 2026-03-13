@@ -1,8 +1,8 @@
 import type { SVGProps } from 'react';
-import { Pickaxe } from 'lucide-react';
+import { Factory } from 'lucide-react';
 
 const MineIcon = (props: SVGProps<SVGSVGElement>) => {
-  return <Pickaxe {...props} />;
+  return <Factory {...props} />;
 };
 
 export default MineIcon;
